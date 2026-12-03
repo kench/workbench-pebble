@@ -1,0 +1,28 @@
+{
+  "name": "workbench-pebble",
+  "author": "Kenley",
+  "version": "0.1.0",
+  "keywords": ["pebble-app"],
+  "private": true,
+  "dependencies": {},
+  "pebble": {
+    "displayName": "Workbench",
+    "uuid": "6737f749-7f2f-467b-8a8b-455d0c01a139",
+    "sdkVersion": "3",
+    "enableMultiJS": false,
+    "targetPlatforms": ["emery", "basalt", "diorite", "flint"],
+    "watchapp": { "watchface": false },
+    "messageKeys": {
+      "COMMAND": 0,
+      "DEVICE_ID": 1,
+      "STREAM_ID": 2,
+      "INDEX": 3,
+      "COUNT": 4,
+      "LABEL": 5,
+      "STATE": 6,
+      "WANTED_LIVE": 7,
+      "STATUS": 8
+    },
+    "resources": { "media": [] }
+  }
+}
