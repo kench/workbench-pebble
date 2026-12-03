@@ -5,6 +5,8 @@ PebbleKit Android. Workbench does the work with its own sign-in: it reaches a st
 the same network, or the Helios cloud otherwise.
 
 - App UUID: `6737f749-7f2f-467b-8a8b-455d0c01a139`
+- `package.json`'s `companionApp` names Workbench's package, `tv.kenley.workbench`: PebbleKit
+  Android 2 only connects the watch app to the Android apps listed there.
 - Keys are numbered explicitly in `package.json` (`pebble.messageKeys`), and Workbench uses the
   same numbers. Never renumber one: add new keys at the end.
 
