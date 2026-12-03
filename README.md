@@ -22,6 +22,21 @@ pebble install --phone <ip>         # or on a watch, through the Pebble app's de
 
 It targets emery (Pebble Time 2), basalt, diorite and flint.
 
+## Tests
+
+The app's logic (`src/c/streams.c`: the list, the messages, what Select does) has unit tests that
+run on the computer with `gcc`, against a stand-in `pebble.h` (`tests/fake/`). Coverage needs
+`uv` for gcovr and must stay at 90% of its lines or more.
+
+```sh
+make test         # the unit tests
+make coverage     # with coverage
+pebble build && tools/smoke-test.sh   # the app in the emery emulator, against the fake Workbench
+```
+
+`main.c` (the windows and menu) needs the watch, so the emulator smoke test covers it instead.
+CI runs all of these, and the Conventional Commits check, on every pull request.
+
 To try the app in the emulator without Workbench, run `tools/fake-workbench.py` with the Python
 that pebble-tool installed: it answers the watch with made-up streams.
 

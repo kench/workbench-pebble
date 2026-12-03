@@ -8,9 +8,12 @@ the emulator:
 
 It answers the watch's list requests with three streams and its start and stop requests by
 changing the stream's state. With --status it answers every request with that message instead.
+With --expect, it exits as soon as the watch sends that command (0), or fails when time runs out
+(1): tools/smoke-test.sh uses it.
 """
 
 import argparse
+import sys
 import json
 import threading
 import time
@@ -44,6 +47,7 @@ def main():
     parser.add_argument("--platform", default="emery")
     parser.add_argument("--status", help="answer with this STATUS message instead of streams")
     parser.add_argument("--seconds", type=float, default=30, help="how long to keep answering")
+    parser.add_argument("--expect", choices=["list", "start", "stop"], help="exit once the watch sends it")
     args = parser.parse_args()
 
     pebble = PebbleConnection(WebsocketTransport(emulator_url(args.platform)))
@@ -51,6 +55,8 @@ def main():
     pebble.run_async()
     messages = AppMessageService(pebble)
     lock = threading.Lock()
+    expected = threading.Event()
+    expect = {"list": COMMAND_LIST, "start": COMMAND_START, "stop": COMMAND_STOP}.get(args.expect)
 
     def send(values):
         messages.send_message(APP, {KEYS[name]: value for name, value in values.items()})
@@ -75,7 +81,9 @@ def main():
         if app_uuid != APP:
             return
         command = data.get(KEYS["COMMAND"])
-        print("watch sent", {k: data.get(v) for k, v in KEYS.items() if v in data})
+        print("watch sent", {k: data.get(v) for k, v in KEYS.items() if v in data}, flush=True)
+        if command == expect:
+            expected.set()
         with lock:
             if command in (COMMAND_START, COMMAND_STOP):
                 for s in STREAMS:
@@ -86,7 +94,12 @@ def main():
 
     messages.register_handler("appmessage", received)
     send_list()
-    time.sleep(args.seconds)
+    if expect is None:
+        time.sleep(args.seconds)
+        return
+    if not expected.wait(args.seconds):
+        print(f"the watch didn't send {args.expect} within {args.seconds}s", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

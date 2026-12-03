@@ -7,3 +7,6 @@ pebble-logs.txt
 *.png
 !resources/**/*.png
 !docs/**/*.png
+build-test/
+build-smoke/
+shots/
